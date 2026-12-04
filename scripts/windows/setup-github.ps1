@@ -116,6 +116,7 @@ fi
 gpg --batch --yes --export "$EXISTING_KEY" > "${WSL_ROOT}/${KEYRING_REL}"
 gpg --batch --yes --armor --export-secret-keys "$EXISTING_KEY" > "$SECRET_WSL"
 echo "GPG_KEY_ID=${EXISTING_KEY}"
+# end
 '@
     ($GpgScript -replace "`r`n", "`n") | wsl.exe -d $WslDistroName -u root -- bash -s -- "$WslRoot" "$KeyringRel" "$SecretWsl" "$MaintainerName" "$MaintainerEmail"
     if ($LASTEXITCODE -ne 0) { throw "Gagal membuat Kunci GPG di WSL2." }
@@ -155,6 +156,7 @@ if ! git diff --cached --quiet; then
 fi
 git status -sb
 git remote -v
+# end
 '@
 ($GitPrep -replace "`r`n", "`n") | wsl.exe -d $WslDistroName -u root -- bash -s -- "$WslRoot" "$MaintainerName" "$MaintainerEmail" "$GitRepoUrl"
 if ($LASTEXITCODE -ne 0) { throw "Gagal menyiapkan commit Git." }
