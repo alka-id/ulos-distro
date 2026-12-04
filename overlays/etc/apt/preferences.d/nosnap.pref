@@ -1,0 +1,4 @@
+# Block snapd completely in ULOS to keep the OS fast, clean, and bloat-free
+Package: snapd
+Pin: release a=*
+Pin-Priority: -10

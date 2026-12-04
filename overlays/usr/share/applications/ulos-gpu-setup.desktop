@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=ULOS GPU Setup
+Comment=Install & atur Hybrid GPU (Intel/NVIDIA Optimus) untuk gaming
+Exec=ulos-gpu-setup
+Icon=ulos-logo
+Terminal=true
+Type=Application
+Categories=System;Settings;HardwareSettings;
+Keywords=gpu;nvidia;intel;prime;gaming;vulkan;

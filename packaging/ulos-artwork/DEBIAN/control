@@ -1,0 +1,10 @@
+Package: ulos-artwork
+Version: 1.0.0
+Section: x11
+Priority: optional
+Architecture: all
+Maintainer: AlkaWolf <alkadius62@gmail.com>
+Depends: libglib2.0-bin
+Description: Official minimalist dark wallpapers, icons, and GNOME defaults for ULOS / HedgehogOS
+ Contains vector dark wallpapers, system logo assets, and GSettings schema
+ overrides for the minimalist dark desktop experience.

@@ -1,0 +1,4 @@
+# ULOS ZRAM Configuration - Fast compressed memory swap
+ALGO=zstd
+PERCENT=50
+PRIORITY=100

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=ProtonUp-Qt
+Comment=Install dan kelola GE-Proton untuk Steam & Linux Gaming
+Exec=/opt/ulos/protonup-qt/ProtonUp-Qt.AppImage
+Icon=ulos-logo
+Terminal=false
+Type=Application
+Categories=Game;Utility;
+Keywords=proton;steam;wine;gaming;ge-proton;

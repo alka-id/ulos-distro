@@ -1,0 +1,36 @@
+# ==============================================================================
+# ULOS GNOME Minimalist Dark Mode Defaults
+# ==============================================================================
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
+icon-theme='Adwaita'
+show-battery-percentage=true
+clock-show-weekday=true
+enable-hot-corners=false
+
+[org.gnome.desktop.peripherals.touchpad]
+tap-to-click=true
+natural-scroll=true
+two-finger-scrolling-enabled=true
+
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/ulos/ulos-minimal-dark.svg'
+picture-uri-dark='file:///usr/share/backgrounds/ulos/ulos-minimal-dark.svg'
+picture-options='zoom'
+primary-color='#0b0f17'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/backgrounds/ulos/ulos-minimal-dark.svg'
+
+[org.gnome.desktop.wm.preferences]
+button-layout='appmenu:minimize,maximize,close'
+
+[org.gnome.mutter]
+center-new-windows=true
+dynamic-workspaces=true
+
+[org.gnome.shell]
+favorite-apps=['firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'steam.desktop', 'protonup-qt.desktop', 'org.gnome.Software.desktop']
+enabled-extensions=['ubuntu-appindicators@ubuntu.com']

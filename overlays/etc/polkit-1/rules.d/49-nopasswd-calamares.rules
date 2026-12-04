@@ -1,0 +1,8 @@
+/* Allow live session sudo users to launch Calamares installer cleanly */
+polkit.addRule(function(action, subject) {
+    if ((action.id == "com.github.calamares.calamares.pkexec.run" ||
+         action.id == "org.freedesktop.policykit.exec") &&
+        subject.isInGroup("sudo")) {
+        return polkit.Result.YES;
+    }
+});

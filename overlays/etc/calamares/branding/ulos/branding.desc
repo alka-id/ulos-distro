@@ -1,0 +1,34 @@
+---
+componentName: ulos
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 860px,560px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "ULOS"
+    shortProductName:    "ULOS"
+    version:             "1.0"
+    shortVersion:        "1.0"
+    versionedName:       "ULOS 1.0 (Minimal Gaming Edition)"
+    shortVersionedName:  "ULOS 1.0"
+    bootloaderEntryName: "ULOS"
+    productUrl:          "https://ubuntu.com"
+    supportUrl:          "https://ubuntu.com"
+
+images:
+    productLogo:         "/usr/share/pixmaps/ulos-logo.svg"
+    productIcon:         "/usr/share/pixmaps/ulos-logo.svg"
+    productWelcome:      "/usr/share/pixmaps/ulos-logo.svg"
+
+slideshow:               "show.qml"
+slideshowAPI: 2
+
+style:
+   SidebarBackground:    "#0f172a"
+   SidebarText:          "#cbd5e1"
+   SidebarTextCurrent:   "#38bdf8"
+   SidebarBackgroundCurrent: "#1e293b"

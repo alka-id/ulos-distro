@@ -1,0 +1,68 @@
+name: Deploy APT Repository to GitHub Pages
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "overlays/**"
+      - "packaging/**"
+      - "scripts/repo/**"
+      - ".github/workflows/deploy-apt-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build & Publish APT Repo
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install APT Archive Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev gnupg
+
+      - name: Import GPG Signing Key (Optional Secret)
+        id: gpg
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          if [ -n "$GPG_PRIVATE_KEY" ]; then
+            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+            KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+            echo "key_id=${KEY_ID}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build DEB Packages & APT Repository
+        env:
+          GPG_KEY_ID: ${{ steps.gpg.outputs.key_id }}
+          REPO_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          chmod +x scripts/repo/build-apt-repo.sh
+          ./scripts/repo/build-apt-repo.sh ./apt-repo
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./apt-repo"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,18 @@
+# Ignore build outputs, ISOs, local APT repo output, VirtualBox disks, and secrets
+*.iso
+*.iso.sha256
+*.manifest
+*.squashfs
+*.vdi
+*.vbox
+*.vbox-prev
+*.key
+*.asc
+*private-key*
+*.gpg-secret
+out/
+apt-repo/
+apt-repo-test/
+build-work/
+.DS_Store
+Thumbs.db

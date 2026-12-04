@@ -1,0 +1,55 @@
+name: Build ULOS Bootable ISO (Cloud Builder)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-iso:
+    name: Assemble Bootable ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Free Runner Disk Space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: true
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build ULOS ISO
+        run: |
+          chmod +x build.sh
+          sudo ./build.sh --clean --output-dir ./out
+          ls -lh ./out/
+
+      - name: Upload ISO Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ulos-iso-bundle
+          path: |
+            ./out/*.iso
+            ./out/*.sha256
+            ./out/*.manifest
+          retention-days: 14
+
+      - name: Publish GitHub Release (On Tag Push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ./out/*.iso
+            ./out/*.sha256
+            ./out/*.manifest
+          generate_release_notes: true

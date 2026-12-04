@@ -1,0 +1,36 @@
+name: CI — Validate Scripts & DEB Packages
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  validate:
+    name: Syntax & Package Build Check
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Bash scripts syntax
+        run: |
+          bash -n build.sh
+          for s in chroot-steps/*.sh scripts/repo/*.sh overlays/usr/local/bin/ulos-*; do
+            echo "Checking $s..."
+            bash -n "$s"
+          done
+
+      - name: Verify Anti-Snap Policy Presence
+        run: |
+          grep -q "Pin-Priority: -10" overlays/etc/apt/preferences.d/nosnap.pref
+
+      - name: Test DEB Packaging & APT Metadata Generation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev
+          chmod +x scripts/repo/build-apt-repo.sh
+          ./scripts/repo/build-apt-repo.sh ./apt-repo-test
+          ls -lh ./apt-repo-test/pool/main/*.deb
+          test -f ./apt-repo-test/dists/noble/Release

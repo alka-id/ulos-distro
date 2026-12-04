@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# ULOS / HedgehogOS System & Repository Updater (ulos-update)
+# Usage:
+#   sudo ulos-update
+#   sudo ulos-update --set-repo https://<username>.github.io/<repo-name>
+# ==============================================================================
+set -euo pipefail
+
+BOLD="\033[1m"
+CYAN="\033[1;36m"
+GREEN="\033[1;32m"
+YELLOW="\033[1;33m"
+RESET="\033[0m"
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Jalankan dengan sudo: sudo ulos-update"
+    exit 1
+fi
+
+ADOPT_REPO_PACKAGES=false
+if [ "${1:-}" = "--set-repo" ] && [ -n "${2:-}" ]; then
+    REPO_URL="${2%/}"
+    ADOPT_REPO_PACKAGES=true
+    echo -e "${CYAN}[ULOS] Menghubungkan sistem ke Repositori APT Resmi: ${REPO_URL}${RESET}"
+    install -d -m 0755 /etc/apt/keyrings
+    if curl -fsSL "${REPO_URL}/KEY.gpg" -o /tmp/ulos-key.asc 2>/dev/null; then
+        if LANG=C grep -qa "BEGIN PGP PUBLIC KEY BLOCK" /tmp/ulos-key.asc; then
+            gpg --batch --yes --dearmor -o /etc/apt/keyrings/ulos-archive-keyring.gpg /tmp/ulos-key.asc
+        else
+            mv -f /tmp/ulos-key.asc /etc/apt/keyrings/ulos-archive-keyring.gpg
+        fi
+        rm -f /tmp/ulos-key.asc
+        chmod 0644 /etc/apt/keyrings/ulos-archive-keyring.gpg
+        cat > /etc/apt/sources.list.d/ulos-official.list <<EOF
+deb [arch=amd64 signed-by=/etc/apt/keyrings/ulos-archive-keyring.gpg] ${REPO_URL} noble main
+EOF
+        echo -e "${GREEN}[OK] Kunci GPG & repositori resmi berhasil dipasang!${RESET}"
+    else
+        rm -f /tmp/ulos-key.asc
+        echo -e "${YELLOW}[Info] KEY.gpg belum ditemukan; memasang repositori mode pengembangan...${RESET}"
+        cat > /etc/apt/sources.list.d/ulos-official.list <<EOF
+deb [arch=amd64 trusted=yes] ${REPO_URL} noble main
+EOF
+    fi
+fi
+
+echo -e "${CYAN}${BOLD}======================================================${RESET}"
+echo -e "${CYAN}${BOLD}             ULOS System & Gaming Updater             ${RESET}"
+echo -e "${CYAN}${BOLD}======================================================${RESET}"
+
+echo -e "\n${BOLD}[1/3] Memperbarui indeks & paket sistem APT...${RESET}"
+apt-get update
+
+# Ensure custom distro meta-packages are tracked by dpkg when adopting the APT repo
+if [ "$ADOPT_REPO_PACKAGES" = true ] || [ -f /etc/apt/sources.list.d/ulos-official.list ]; then
+    if apt-cache show ulos-system >/dev/null 2>&1; then
+        apt-get install -y -o Dpkg::Options::="--force-overwrite" ulos-system ulos-artwork
+    fi
+fi
+
+apt-get full-upgrade -y
+apt-get autoremove -y
+
+if command -v flatpak >/dev/null 2>&1; then
+    echo -e "\n${BOLD}[2/3] Memperbarui aplikasi Flatpak (Flathub)...${RESET}"
+    flatpak update -y || true
+fi
+
+echo -e "\n${BOLD}[3/3] Status Sistem Saat Ini:${RESET}"
+grep -E "^(PRETTY_NAME|VERSION)=" /etc/os-release || true
+echo -e "\n${GREEN}${BOLD}Seluruh pembaruan selesai diterapkan!${RESET}"
