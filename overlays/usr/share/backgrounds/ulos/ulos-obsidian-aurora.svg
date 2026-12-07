@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160">
+  <defs>
+    <linearGradient id="base" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="50%" stop-color="#0c1324"/>
+      <stop offset="100%" stop-color="#080c17"/>
+    </linearGradient>
+    <linearGradient id="ribbon1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.20"/>
+      <stop offset="80%" stop-color="#818cf8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#818cf8" stop-opacity="0.16"/>
+      <stop offset="75%" stop-color="#38bdf8" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#base)"/>
+  <path d="M -200 1320 C 900 880, 2200 1560, 4040 940 L 4040 1280 C 2200 1840, 900 1160, -200 1580 Z" fill="url(#ribbon1)"/>
+  <path d="M -200 1040 C 1100 1440, 2400 760, 4040 1160 L 4040 1380 C 2400 980, 1100 1660, -200 1260 Z" fill="url(#ribbon2)"/>
+</svg>

@@ -53,8 +53,8 @@ mkdir -p "$WORK_DIR" "$STAGE_SRC" "$ISO_DIR" "$OUTPUT_DIR"
 
 # Copy project sources into native Linux ext4 dir, strip Windows CRLF (\r), and sanitize NTFS 0777 permissions!
 rsync -rlptD --delete --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r "$SRC_DIR/" "$STAGE_SRC/"
-find "$STAGE_SRC" -type f \( -name "*.sh" -o -name "*.conf" -o -name "*.pref" -o -name "*.desktop" -o -name "*.rules" -o -name "*.override" -o -name "*.yaml" -o -name "ulos-gpu-setup" -o -name "ulos-update" \) -exec sed -i 's/\r$//' {} +
-chmod 755 "${STAGE_SRC}/build.sh" "${STAGE_SRC}/chroot-steps/"*.sh "${STAGE_SRC}/overlays/usr/local/bin/ulos-gpu-setup" "${STAGE_SRC}/overlays/usr/local/bin/ulos-update"
+find "$STAGE_SRC" -type f \( -name "*.sh" -o -name "*.conf" -o -name "*.pref" -o -name "*.desktop" -o -name "*.rules" -o -name "*.override" -o -name "*.yaml" -o -name "*.xml" -o -name "ulos-gpu-setup" -o -name "ulos-update" -o -name "ulos-hub" \) -exec sed -i 's/\r$//' {} +
+chmod 755 "${STAGE_SRC}/build.sh" "${STAGE_SRC}/chroot-steps/"*.sh "${STAGE_SRC}/overlays/usr/local/bin/ulos-gpu-setup" "${STAGE_SRC}/overlays/usr/local/bin/ulos-update" "${STAGE_SRC}/overlays/usr/local/bin/ulos-hub"
 chmod 600 "${STAGE_SRC}/overlays/etc/netplan/"*.yaml 2>/dev/null || true
 
 source "${STAGE_SRC}/ulos.conf"
@@ -154,7 +154,7 @@ cp -f "${STAGE_SRC}/ulos.conf" "${CHROOT_DIR}/tmp/ulos.conf"
 chmod 0755 "${CHROOT_DIR}" "${CHROOT_DIR}/etc" "${CHROOT_DIR}/usr" "${CHROOT_DIR}/var" "${CHROOT_DIR}/opt"
 find "${CHROOT_DIR}/etc" "${CHROOT_DIR}/usr" -type d -perm 0777 -exec chmod 0755 {} +
 find "${CHROOT_DIR}/etc" "${CHROOT_DIR}/usr/share" -type f -perm 0777 -exec chmod 0644 {} +
-chmod 0755 "${CHROOT_DIR}/usr/local/bin/ulos-gpu-setup" "${CHROOT_DIR}/usr/local/bin/ulos-update"
+chmod 0755 "${CHROOT_DIR}/usr/local/bin/ulos-gpu-setup" "${CHROOT_DIR}/usr/local/bin/ulos-update" "${CHROOT_DIR}/usr/local/bin/ulos-hub"
 chmod 0600 "${CHROOT_DIR}/etc/netplan/"*.yaml 2>/dev/null || true
 
 chroot "$CHROOT_DIR" glib-compile-schemas /usr/share/glib-2.0/schemas/
