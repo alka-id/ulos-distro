@@ -22,6 +22,7 @@ SYS_STAGE="${STAGE_DIR}/ulos-system"
 mkdir -p "${SYS_STAGE}/DEBIAN" \
          "${SYS_STAGE}/etc/apt/preferences.d" \
          "${SYS_STAGE}/etc/sysctl.d" \
+         "${SYS_STAGE}/etc/udev/rules.d" \
          "${SYS_STAGE}/etc/ulos" \
          "${SYS_STAGE}/usr/share/ulos" \
          "${SYS_STAGE}/usr/local/bin" \
@@ -30,6 +31,7 @@ mkdir -p "${SYS_STAGE}/DEBIAN" \
 cp -a "${ROOT_DIR}/packaging/ulos-system/DEBIAN/." "${SYS_STAGE}/DEBIAN/"
 cp -f "${ROOT_DIR}/overlays/etc/apt/preferences.d/nosnap.pref" "${SYS_STAGE}/etc/apt/preferences.d/"
 cp -f "${ROOT_DIR}/overlays/etc/sysctl.d/99-ulos-gaming.conf" "${SYS_STAGE}/etc/sysctl.d/"
+cp -f "${ROOT_DIR}/overlays/etc/udev/rules.d/60-ulos-io-scheduler.rules" "${SYS_STAGE}/etc/udev/rules.d/"
 cp -f "${ROOT_DIR}/overlays/etc/default/zramswap" "${SYS_STAGE}/usr/share/ulos/zramswap.conf"
 cp -f "${ROOT_DIR}/overlays/etc/ulos/ascii-logo.txt" "${SYS_STAGE}/etc/ulos/"
 cp -f "${ROOT_DIR}/overlays/usr/local/bin/ulos-gpu-setup" "${SYS_STAGE}/usr/local/bin/"

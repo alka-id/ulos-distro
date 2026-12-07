@@ -1,0 +1,9 @@
+# ==============================================================================
+# ULOS SSD / NVMe I/O Scheduler Tuning
+# - NVMe SSDs: 'none' (direct blk-mq submission, lowest latency)
+# - SATA / eMMC SSDs (rotational=0): 'mq-deadline' (consistent responsiveness)
+# - Traditional HDDs (rotational=1): 'bfq' (fair queuing for spinning disks)
+# ==============================================================================
+ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
+ACTION=="add|change", KERNEL=="sd[a-z]*|mmcblk[0-9]*", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
+ACTION=="add|change", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"

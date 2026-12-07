@@ -1,5 +1,5 @@
 Package: ulos-hub
-Version: 1.0.1
+Version: 1.0.2
 Section: utils
 Priority: optional
 Architecture: all
@@ -8,4 +8,4 @@ Depends: bash, zenity
 Recommends: ulos-system, ulos-artwork
 Description: Minimalist graphical control center for ULOS / HedgehogOS
  Provides the ULOS Hub desktop application (ulos-hub) for 1-click system updates,
- Hybrid GPU setup, power profile switching, wallpaper selection, and system info.
+ Gaming Extras installer (Heroic/Lutris/MangoHud), Hybrid GPU setup, and wallpapers.

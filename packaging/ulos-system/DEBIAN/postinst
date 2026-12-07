@@ -5,6 +5,8 @@ if [ "$1" = "configure" ]; then
         cp -f /usr/share/ulos/zramswap.conf /etc/default/zramswap
     fi
     sysctl --system >/dev/null 2>&1 || true
+    udevadm control --reload-rules >/dev/null 2>&1 || true
+    udevadm trigger --subsystem-match=block >/dev/null 2>&1 || true
     chmod 0755 /usr/local/bin/ulos-gpu-setup /usr/local/bin/ulos-update 2>/dev/null || true
 fi
 exit 0

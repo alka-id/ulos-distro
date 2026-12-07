@@ -2,7 +2,7 @@
 # ==============================================================================
 # ULOS Hub — Minimalist Control Center for ULOS / HedgehogOS
 # Provides 1-click access to system updates, Hybrid GPU setup, power profiles,
-# ULOS minimalist wallpapers, and system diagnostics.
+# Gaming Extras (Heroic, Lutris, MangoHud, etc.), wallpapers, and diagnostics.
 # ==============================================================================
 set -euo pipefail
 
@@ -100,14 +100,74 @@ pick_power_profile() {
     fi
 }
 
+pick_gaming_extras() {
+    local selected
+    selected=$(zenity --list \
+        --checklist \
+        --separator="|" \
+        --title="ULOS Gaming Extras — Instalasi Opsional" \
+        --text="Centang aplikasi atau utilitas gaming tambahan yang ingin dipasang:" \
+        --column="Pilih" --column="Paket" --column="Keterangan" \
+        --width=660 --height=360 \
+        FALSE "Heroic" "Launcher Epic Games, GOG, & Amazon Games (Flathub)" \
+        FALSE "Lutris" "Manajer game non-Steam, Wine, & emulator (Flathub)" \
+        FALSE "MangoHud" "Overlay FPS, suhu CPU/GPU, & VRAM (APT + Flathub)" \
+        FALSE "GOverlay" "Pengatur grafis tampilan MangoHud (APT)" \
+        FALSE "Discord" "Komunikasi suara & teks saat bermain (Flathub)" \
+        FALSE "OBS Studio" "Rekam gameplay & live streaming (Flathub)" || true)
+
+    if [ -z "$selected" ]; then
+        return
+    fi
+
+    local apt_pkgs=()
+    local flatpak_apps=()
+    IFS='|' read -ra ITEMS <<< "$selected"
+    for item in "${ITEMS[@]}"; do
+        case "$item" in
+            "Heroic")
+                flatpak_apps+=("com.heroicgameslauncher.hgl")
+                ;;
+            "Lutris")
+                flatpak_apps+=("net.lutris.Lutris")
+                ;;
+            "MangoHud")
+                apt_pkgs+=("mangohud")
+                flatpak_apps+=("org.freedesktop.Platform.VulkanLayer.MangoHud")
+                ;;
+            "GOverlay")
+                apt_pkgs+=("goverlay")
+                ;;
+            "Discord")
+                flatpak_apps+=("com.discordapp.Discord")
+                ;;
+            "OBS Studio")
+                flatpak_apps+=("com.obsproject.Studio")
+                ;;
+        esac
+    done
+
+    local install_cmd="set -e;"
+    if [ ${#apt_pkgs[@]} -gt 0 ]; then
+        install_cmd+=" echo '[1/2] Memasang paket APT: ${apt_pkgs[*]}'; sudo apt-get update && sudo apt-get install -y ${apt_pkgs[*]};"
+    fi
+    if [ ${#flatpak_apps[@]} -gt 0 ]; then
+        install_cmd+=" echo '[2/2] Memasang aplikasi Flathub: ${flatpak_apps[*]}'; flatpak install -y flathub ${flatpak_apps[*]};"
+    fi
+    install_cmd+=" echo ''; echo 'Instalasi Gaming Extras selesai!'; read -rp 'Tekan [Enter] untuk menutup...'"
+
+    open_in_terminal "ULOS Gaming Extras" "$install_cmd"
+}
+
 while true; do
     SUMMARY=$(get_status_summary)
     ACTION=$(zenity --list \
         --title="ULOS Hub — Pusat Kontrol Minimalis" \
         --text="<b>${SUMMARY}</b>\n\nPilih aksi yang ingin dijalankan:" \
         --column="Aksi" --column="Deskripsi" \
-        --width=620 --height=400 \
+        --width=640 --height=430 \
         "Update Sistem" "Perbarui paket ULOS, keamanan Ubuntu & Flatpak (ulos-update)" \
+        "Gaming Extras (1-Klik)" "Pasang Heroic, Lutris, MangoHud, GOverlay, Discord, OBS" \
         "Setup & Switch GPU" "Pasang driver NVIDIA / atur Hybrid Optimus (ulos-gpu-setup)" \
         "Profil Daya Laptop" "Pilih mode Performance (Gaming), Balanced, atau Power-Saver" \
         "Wallpaper Minimalis" "Ganti wallpaper gelap koleksi resmi ulos-artwork" \
@@ -117,6 +177,9 @@ while true; do
     case "$ACTION" in
         "Update Sistem")
             open_in_terminal "ULOS System Updater" "sudo ulos-update; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+        "Gaming Extras (1-Klik)")
+            pick_gaming_extras
             ;;
         "Setup & Switch GPU")
             open_in_terminal "ULOS GPU Setup" "ulos-gpu-setup"
