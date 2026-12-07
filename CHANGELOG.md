@@ -14,6 +14,10 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ---
 
+## [1.0.4] - 2026-12-07
+### Changed (system)
+- Menambahkan firewall UFW aktif bawaan (deny incoming, allow outgoing) ala Linux Mint
+
 ## [1.0.3] - 2026-12-07
 ### Changed (system)
 - Menambahkan aturan udev I/O scheduler tuning untuk NVMe dan SATA SSD

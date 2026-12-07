@@ -1,10 +1,10 @@
 Package: ulos-system
-Version: 1.0.3
+Version: 1.0.4
 Section: admin
 Priority: optional
 Architecture: all
 Maintainer: AlkaWolf <alkadius62@gmail.com>
-Depends: bash, curl, pciutils, zram-tools
-Description: Core system tweaks, No-Snap policy, SSD tuning, GPU helper, and OTA updater
+Depends: bash, curl, pciutils, zram-tools, ufw
+Description: Core system tweaks, No-Snap policy, SSD & UFW firewall defaults, GPU & OTA updater
  Provides kernel gaming sysctl parameters, SSD/NVMe I/O scheduler tuning,
- APT Snap-blocking rules, Hybrid GPU helper (ulos-gpu-setup), and ulos-update.
+ UFW firewall defaults, APT Snap-blocking rules, ulos-gpu-setup, and ulos-update.

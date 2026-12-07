@@ -72,6 +72,7 @@ apt-get install -y \
     zram-tools \
     thermald \
     power-profiles-daemon \
+    ufw \
     flatpak
 
 echo "[ULOS 01] Generating locales..."
@@ -85,3 +86,9 @@ systemctl enable NetworkManager
 systemctl enable thermald || true
 systemctl enable power-profiles-daemon || true
 systemctl enable zramswap || true
+
+echo "[ULOS 01] Enabling UFW firewall with safe desktop defaults..."
+ufw default deny incoming || true
+ufw default allow outgoing || true
+ufw --force enable || true
+systemctl enable ufw || true

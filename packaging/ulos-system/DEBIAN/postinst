@@ -7,6 +7,14 @@ if [ "$1" = "configure" ]; then
     sysctl --system >/dev/null 2>&1 || true
     udevadm control --reload-rules >/dev/null 2>&1 || true
     udevadm trigger --subsystem-match=block >/dev/null 2>&1 || true
+    if command -v ufw >/dev/null 2>&1; then
+        if [ -z "$2" ] || dpkg --compare-versions "$2" lt "1.0.4"; then
+            ufw default deny incoming >/dev/null 2>&1 || true
+            ufw default allow outgoing >/dev/null 2>&1 || true
+            ufw --force enable >/dev/null 2>&1 || true
+        fi
+        systemctl enable ufw >/dev/null 2>&1 || true
+    fi
     chmod 0755 /usr/local/bin/ulos-gpu-setup /usr/local/bin/ulos-update 2>/dev/null || true
 fi
 exit 0

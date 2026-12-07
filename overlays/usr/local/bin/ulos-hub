@@ -159,16 +159,50 @@ pick_gaming_extras() {
     open_in_terminal "ULOS Gaming Extras" "$install_cmd"
 }
 
+manage_firewall() {
+    if ! command -v ufw >/dev/null 2>&1; then
+        open_in_terminal "Pasang Firewall UFW" "sudo apt-get update && sudo apt-get install -y ufw && sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw --force enable; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+        return
+    fi
+
+    local fw_choice
+    fw_choice=$(zenity --list \
+        --title="Firewall Keamanan (UFW)" \
+        --text="Pilih pengaturan firewall (ala Linux Mint):" \
+        --column="Aksi" --column="Keterangan" \
+        --width=560 --height=280 \
+        "Aktifkan (Mode Aman)" "Blokir koneksi masuk, izinkan koneksi keluar (Rekomendasi)" \
+        "Nonaktifkan Firewall" "Matikan UFW sementara jika sedang debug jaringan lokal" \
+        "Cek Status & Aturan" "Tampilkan status aktif dan daftar port terbuka" \
+        "Pasang GUFW (GUI)" "Pasang pengelola firewall grafis lengkap (gufw)" || true)
+
+    case "$fw_choice" in
+        "Aktifkan (Mode Aman)")
+            open_in_terminal "Aktifkan UFW" "sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw --force enable && sudo ufw status verbose; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+        "Nonaktifkan Firewall")
+            open_in_terminal "Nonaktifkan UFW" "sudo ufw disable && sudo ufw status; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+        "Cek Status & Aturan")
+            open_in_terminal "Status UFW" "sudo ufw status verbose; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+        "Pasang GUFW (GUI)")
+            open_in_terminal "Pasang GUFW" "sudo apt-get update && sudo apt-get install -y gufw && echo 'GUFW siap dibuka dari menu aplikasi!'; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+    esac
+}
+
 while true; do
     SUMMARY=$(get_status_summary)
     ACTION=$(zenity --list \
         --title="ULOS Hub — Pusat Kontrol Minimalis" \
         --text="<b>${SUMMARY}</b>\n\nPilih aksi yang ingin dijalankan:" \
         --column="Aksi" --column="Deskripsi" \
-        --width=640 --height=430 \
+        --width=640 --height=450 \
         "Update Sistem" "Perbarui paket ULOS, keamanan Ubuntu & Flatpak (ulos-update)" \
         "Gaming Extras (1-Klik)" "Pasang Heroic, Lutris, MangoHud, GOverlay, Discord, OBS" \
         "Setup & Switch GPU" "Pasang driver NVIDIA / atur Hybrid Optimus (ulos-gpu-setup)" \
+        "Firewall (UFW)" "Atur keamanan jaringan & firewall ala Linux Mint" \
         "Profil Daya Laptop" "Pilih mode Performance (Gaming), Balanced, atau Power-Saver" \
         "Wallpaper Minimalis" "Ganti wallpaper gelap koleksi resmi ulos-artwork" \
         "Buka Software Store" "Cari & pasang aplikasi Flatpak dari Flathub" \
@@ -183,6 +217,9 @@ while true; do
             ;;
         "Setup & Switch GPU")
             open_in_terminal "ULOS GPU Setup" "ulos-gpu-setup"
+            ;;
+        "Firewall (UFW)")
+            manage_firewall
             ;;
         "Profil Daya Laptop")
             pick_power_profile
