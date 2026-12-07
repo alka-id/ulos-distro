@@ -14,6 +14,10 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ---
 
+## [1.0.2] - 2026-12-07
+### Changed (system)
+- Perbaiki konflik /etc/default/zramswap dengan zram-tools saat instalasi ulos-system
+
 ## [1.0.1] - 2026-12-07
 ### Changed (all)
 - Menambahkan aplikasi grafis ULOS Hub dan 3 wallpaper minimalis gelap tambahan

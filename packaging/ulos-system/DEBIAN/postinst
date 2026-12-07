@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 if [ "$1" = "configure" ]; then
+    if [ -f /usr/share/ulos/zramswap.conf ]; then
+        cp -f /usr/share/ulos/zramswap.conf /etc/default/zramswap
+    fi
     sysctl --system >/dev/null 2>&1 || true
     chmod 0755 /usr/local/bin/ulos-gpu-setup /usr/local/bin/ulos-update 2>/dev/null || true
 fi
