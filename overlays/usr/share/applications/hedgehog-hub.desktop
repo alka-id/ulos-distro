@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Hedgehog Hub
+Comment=Pusat kontrol minimalis untuk update sistem, GPU gaming, firewall, & wallpaper
+Exec=hedgehog-hub
+Icon=hedgehogos-logo
+Terminal=false
+Type=Application
+Categories=System;Settings;
+Keywords=hedgehog;ulos;hub;update;gpu;nvidia;firewall;timeshift;wallpaper;gaming;
+StartupNotify=true

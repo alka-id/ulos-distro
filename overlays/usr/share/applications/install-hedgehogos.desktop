@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Install HedgehogOS
+Comment=Pasang HedgehogOS 1.0 secara permanen ke SSD/HDD laptop Anda
+Exec=pkexec calamares
+Icon=hedgehogos-logo
+Terminal=false
+Type=Application
+Categories=System;
+StartupNotify=true

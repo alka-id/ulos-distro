@@ -40,10 +40,19 @@ apt-get install -y --no-install-recommends \
     pkexec \
     zenity \
     adwaita-icon-theme \
+    papirus-icon-theme \
+    bibata-cursor-theme \
+    timeshift \
+    ffmpeg \
+    gstreamer1.0-libav \
+    gstreamer1.0-plugins-bad \
+    gstreamer1.0-plugins-ugly \
     fonts-cantarell \
     fonts-liberation2 \
     fonts-noto-core \
-    fonts-noto-color-emoji
+    fonts-noto-color-emoji \
+    fonts-crosextra-carlito \
+    fonts-crosextra-caladea
 
 if [ "${INSTALL_FIREFOX_DEB:-true}" = "true" ]; then
     echo "[ULOS 02] Configuring official Mozilla APT repository for native Firefox .deb (No Snap)..."

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=HedgehogOS Minimal Dark
+Description=Minimalist dark boot splash for HedgehogOS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/hedgehogos
+ScriptFile=/usr/share/plymouth/themes/hedgehogos/hedgehogos.script

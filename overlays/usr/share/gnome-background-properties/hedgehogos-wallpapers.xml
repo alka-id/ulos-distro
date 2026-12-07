@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>HedgehogOS Minimal Dark</name>
+    <filename>/usr/share/backgrounds/hedgehogos/hedgehogos-minimal-dark.svg</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#070b14</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>HedgehogOS Horizon Dark</name>
+    <filename>/usr/share/backgrounds/ulos/ulos-horizon-dark.svg</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#050811</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>HedgehogOS Grid Minimal</name>
+    <filename>/usr/share/backgrounds/ulos/ulos-grid-minimal.svg</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#090d16</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>HedgehogOS Obsidian Aurora</name>
+    <filename>/usr/share/backgrounds/ulos/ulos-obsidian-aurora.svg</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#070b14</pcolor>
+  </wallpaper>
+</wallpapers>

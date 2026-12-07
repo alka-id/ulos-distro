@@ -72,6 +72,9 @@ apt-get install -y \
     zram-tools \
     thermald \
     power-profiles-daemon \
+    irqbalance \
+    plymouth \
+    plymouth-themes \
     ufw \
     flatpak
 
@@ -86,8 +89,16 @@ systemctl enable NetworkManager
 systemctl enable thermald || true
 systemctl enable power-profiles-daemon || true
 systemctl enable zramswap || true
+systemctl enable irqbalance || true
 
-echo "[ULOS 01] Enabling UFW firewall with safe desktop defaults..."
+if [ -f /usr/share/plymouth/themes/hedgehogos/hedgehogos.plymouth ]; then
+    echo "[HedgehogOS 01] Setting custom Plymouth boot splash theme..."
+    update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
+        /usr/share/plymouth/themes/hedgehogos/hedgehogos.plymouth 200
+    update-alternatives --set default.plymouth /usr/share/plymouth/themes/hedgehogos/hedgehogos.plymouth
+fi
+
+echo "[HedgehogOS 01] Enabling UFW firewall with safe desktop defaults..."
 ufw default deny incoming || true
 ufw default allow outgoing || true
 ufw --force enable || true

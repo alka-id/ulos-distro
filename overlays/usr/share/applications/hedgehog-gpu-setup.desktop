@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Hedgehog GPU Setup
+Comment=Install & atur Hybrid GPU (Intel/NVIDIA Optimus) untuk gaming
+Exec=hedgehog-gpu-setup
+Icon=hedgehogos-logo
+Terminal=true
+Type=Application
+Categories=System;Settings;HardwareSettings;
+Keywords=gpu;nvidia;intel;prime;gaming;vulkan;

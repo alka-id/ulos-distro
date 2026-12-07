@@ -32,11 +32,16 @@ cp -a "${ROOT_DIR}/packaging/ulos-system/DEBIAN/." "${SYS_STAGE}/DEBIAN/"
 cp -f "${ROOT_DIR}/overlays/etc/apt/preferences.d/nosnap.pref" "${SYS_STAGE}/etc/apt/preferences.d/"
 cp -f "${ROOT_DIR}/overlays/etc/sysctl.d/99-ulos-gaming.conf" "${SYS_STAGE}/etc/sysctl.d/"
 cp -f "${ROOT_DIR}/overlays/etc/udev/rules.d/60-ulos-io-scheduler.rules" "${SYS_STAGE}/etc/udev/rules.d/"
+cp -f "${ROOT_DIR}/overlays/etc/gamemode.ini" "${SYS_STAGE}/etc/"
 cp -f "${ROOT_DIR}/overlays/etc/default/zramswap" "${SYS_STAGE}/usr/share/ulos/zramswap.conf"
 cp -f "${ROOT_DIR}/overlays/etc/ulos/ascii-logo.txt" "${SYS_STAGE}/etc/ulos/"
+mkdir -p "${SYS_STAGE}/etc/hedgehogos"
+cp -f "${ROOT_DIR}/overlays/etc/hedgehogos/ascii-logo.txt" "${SYS_STAGE}/etc/hedgehogos/"
 cp -f "${ROOT_DIR}/overlays/usr/local/bin/ulos-gpu-setup" "${SYS_STAGE}/usr/local/bin/"
 cp -f "${ROOT_DIR}/overlays/usr/local/bin/ulos-update" "${SYS_STAGE}/usr/local/bin/"
-cp -f "${ROOT_DIR}/overlays/usr/share/applications/ulos-gpu-setup.desktop" "${SYS_STAGE}/usr/share/applications/"
+cp -f "${ROOT_DIR}/overlays/usr/local/bin/hedgehog-gpu-setup" "${SYS_STAGE}/usr/local/bin/"
+cp -f "${ROOT_DIR}/overlays/usr/local/bin/hedgehog-update" "${SYS_STAGE}/usr/local/bin/"
+cp -f "${ROOT_DIR}/overlays/usr/share/applications/hedgehog-gpu-setup.desktop" "${SYS_STAGE}/usr/share/applications/"
 
 if [ -f "${ROOT_DIR}/overlays/etc/apt/keyrings/ulos-archive-keyring.gpg" ]; then
     mkdir -p "${SYS_STAGE}/etc/apt/keyrings"
@@ -45,7 +50,7 @@ fi
 
 find "$SYS_STAGE" -type d -exec chmod 0755 {} +
 find "$SYS_STAGE" -type f -exec chmod 0644 {} +
-chmod 0755 "${SYS_STAGE}/DEBIAN/postinst" "${SYS_STAGE}/usr/local/bin/ulos-gpu-setup" "${SYS_STAGE}/usr/local/bin/ulos-update"
+chmod 0755 "${SYS_STAGE}/DEBIAN/postinst" "${SYS_STAGE}/usr/local/bin/"*
 
 SYS_VER=$(grep '^Version:' "${SYS_STAGE}/DEBIAN/control" | awk '{print $2}')
 dpkg-deb --build --root-owner-group "$SYS_STAGE" "${OUT_REPO}/pool/main/ulos-system_${SYS_VER}_all.deb"
@@ -54,14 +59,18 @@ dpkg-deb --build --root-owner-group "$SYS_STAGE" "${OUT_REPO}/pool/main/ulos-sys
 ART_STAGE="${STAGE_DIR}/ulos-artwork"
 mkdir -p "${ART_STAGE}/DEBIAN" \
          "${ART_STAGE}/usr/share/backgrounds/ulos" \
+         "${ART_STAGE}/usr/share/backgrounds/hedgehogos" \
          "${ART_STAGE}/usr/share/gnome-background-properties" \
          "${ART_STAGE}/usr/share/pixmaps" \
          "${ART_STAGE}/usr/share/glib-2.0/schemas"
 
 cp -a "${ROOT_DIR}/packaging/ulos-artwork/DEBIAN/." "${ART_STAGE}/DEBIAN/"
 cp -a "${ROOT_DIR}/overlays/usr/share/backgrounds/ulos/." "${ART_STAGE}/usr/share/backgrounds/ulos/"
+cp -a "${ROOT_DIR}/overlays/usr/share/backgrounds/hedgehogos/." "${ART_STAGE}/usr/share/backgrounds/hedgehogos/"
 cp -f "${ROOT_DIR}/overlays/usr/share/gnome-background-properties/ulos-wallpapers.xml" "${ART_STAGE}/usr/share/gnome-background-properties/"
+cp -f "${ROOT_DIR}/overlays/usr/share/gnome-background-properties/hedgehogos-wallpapers.xml" "${ART_STAGE}/usr/share/gnome-background-properties/"
 cp -f "${ROOT_DIR}/overlays/usr/share/pixmaps/ulos-logo.svg" "${ART_STAGE}/usr/share/pixmaps/"
+cp -f "${ROOT_DIR}/overlays/usr/share/pixmaps/hedgehogos-logo.svg" "${ART_STAGE}/usr/share/pixmaps/"
 cp -f "${ROOT_DIR}/overlays/usr/share/glib-2.0/schemas/99_ulos-settings.gschema.override" "${ART_STAGE}/usr/share/glib-2.0/schemas/"
 
 find "$ART_STAGE" -type d -exec chmod 0755 {} +
@@ -79,11 +88,12 @@ mkdir -p "${HUB_STAGE}/DEBIAN" \
 
 cp -a "${ROOT_DIR}/packaging/ulos-hub/DEBIAN/." "${HUB_STAGE}/DEBIAN/"
 cp -f "${ROOT_DIR}/overlays/usr/local/bin/ulos-hub" "${HUB_STAGE}/usr/local/bin/"
-cp -f "${ROOT_DIR}/overlays/usr/share/applications/ulos-hub.desktop" "${HUB_STAGE}/usr/share/applications/"
+cp -f "${ROOT_DIR}/overlays/usr/local/bin/hedgehog-hub" "${HUB_STAGE}/usr/local/bin/"
+cp -f "${ROOT_DIR}/overlays/usr/share/applications/hedgehog-hub.desktop" "${HUB_STAGE}/usr/share/applications/"
 
 find "$HUB_STAGE" -type d -exec chmod 0755 {} +
 find "$HUB_STAGE" -type f -exec chmod 0644 {} +
-chmod 0755 "${HUB_STAGE}/DEBIAN/postinst" "${HUB_STAGE}/usr/local/bin/ulos-hub"
+chmod 0755 "${HUB_STAGE}/DEBIAN/postinst" "${HUB_STAGE}/usr/local/bin/"*
 
 HUB_VER=$(grep '^Version:' "${HUB_STAGE}/DEBIAN/control" | awk '{print $2}')
 dpkg-deb --build --root-owner-group "$HUB_STAGE" "${OUT_REPO}/pool/main/ulos-hub_${HUB_VER}_all.deb"

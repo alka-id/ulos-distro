@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.22"/>
+    </linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#bg)"/>
+  <g transform="translate(1920,1040)" fill="none" stroke="url(#accent)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -220 90 L -185 -55 L -115 -15 L -75 -165 L 10 -75 L 85 -195 L 115 -70 L 220 -125 L 180 10 L 265 45 L 175 110 L -180 110 Z" stroke-width="6"/>
+    <circle cx="135" cy="30" r="9" fill="#38bdf8" opacity="0.45" stroke="none"/>
+  </g>
+  <text x="1920" y="1250" text-anchor="middle" font-family="sans-serif" font-size="38" font-weight="600" letter-spacing="16" fill="#cbd5e1" opacity="0.55">HEDGEHOG OS</text>
+</svg>

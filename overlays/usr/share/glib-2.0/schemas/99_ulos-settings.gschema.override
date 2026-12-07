@@ -1,11 +1,11 @@
 # ==============================================================================
-# ULOS GNOME Minimalist Dark Mode Defaults
+# HedgehogOS GNOME Minimalist Dark Mode & Productivity Defaults
 # ==============================================================================
 
 [org.gnome.desktop.interface]
 color-scheme='prefer-dark'
 gtk-theme='Adwaita-dark'
-icon-theme='Adwaita'
+icon-theme='Papirus-Dark'
 show-battery-percentage=true
 clock-show-weekday=true
 enable-hot-corners=false
@@ -16,21 +16,33 @@ natural-scroll=true
 two-finger-scrolling-enabled=true
 
 [org.gnome.desktop.background]
-picture-uri='file:///usr/share/backgrounds/ulos/ulos-minimal-dark.svg'
-picture-uri-dark='file:///usr/share/backgrounds/ulos/ulos-minimal-dark.svg'
+picture-uri='file:///usr/share/backgrounds/hedgehogos/hedgehogos-minimal-dark.svg'
+picture-uri-dark='file:///usr/share/backgrounds/hedgehogos/hedgehogos-minimal-dark.svg'
 picture-options='zoom'
-primary-color='#0b0f17'
+primary-color='#070b14'
 
 [org.gnome.desktop.screensaver]
-picture-uri='file:///usr/share/backgrounds/ulos/ulos-minimal-dark.svg'
+picture-uri='file:///usr/share/backgrounds/hedgehogos/hedgehogos-minimal-dark.svg'
 
 [org.gnome.desktop.wm.preferences]
 button-layout='appmenu:minimize,maximize,close'
+
+[org.gnome.desktop.wm.keybindings]
+close=['<Super>q', '<Alt>F4']
+
+[org.gnome.settings-daemon.plugins.media-keys]
+home=['<Super>e']
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hedgehog-terminal/']
+
+[org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hedgehog-terminal/]
+name='Open Console'
+command='kgx'
+binding='<Super>t'
 
 [org.gnome.mutter]
 center-new-windows=true
 dynamic-workspaces=true
 
 [org.gnome.shell]
-favorite-apps=['firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'steam.desktop', 'protonup-qt.desktop', 'org.gnome.Software.desktop']
+favorite-apps=['firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'steam.desktop', 'protonup-qt.desktop', 'hedgehog-hub.desktop', 'org.gnome.Software.desktop']
 enabled-extensions=['ubuntu-appindicators@ubuntu.com']

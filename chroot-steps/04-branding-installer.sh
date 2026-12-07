@@ -33,7 +33,7 @@ cat > /etc/skel/.config/fastfetch/config.jsonc <<'EOF'
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
     "type": "file",
-    "source": "/etc/ulos/ascii-logo.txt",
+    "source": "/etc/hedgehogos/ascii-logo.txt",
     "color": {
       "1": "cyan"
     }
@@ -59,10 +59,13 @@ cat > /etc/skel/.config/fastfetch/config.jsonc <<'EOF'
 }
 EOF
 
-# Place Install ULOS & GPU Setup shortcuts onto Live User's Desktop
+# Remove legacy ULOS desktop entries so App Grid shows clean HedgehogOS icons only
+rm -f /usr/share/applications/install-ulos.desktop /usr/share/applications/ulos-hub.desktop /usr/share/applications/ulos-gpu-setup.desktop
+
+# Place Install HedgehogOS & GPU Setup shortcuts onto Live User's Desktop
 mkdir -p /etc/skel/Desktop
-cp -f /usr/share/applications/install-ulos.desktop /etc/skel/Desktop/
-cp -f /usr/share/applications/ulos-gpu-setup.desktop /etc/skel/Desktop/
+cp -f /usr/share/applications/install-hedgehogos.desktop /etc/skel/Desktop/
+cp -f /usr/share/applications/hedgehog-gpu-setup.desktop /etc/skel/Desktop/
 chmod +x /etc/skel/Desktop/*.desktop
 
 echo "[ULOS 04] Configuring Casper Live session user..."
@@ -85,7 +88,7 @@ ID=${DISTRO_ID}
 ID_LIKE="ubuntu debian"
 HOME_URL="https://ubuntu.com/"
 UBUNTU_CODENAME=${UBUNTU_SUITE}
-LOGO=ulos-logo
+LOGO=hedgehogos-logo
 EOF
 
 cat > /etc/lsb-release <<EOF

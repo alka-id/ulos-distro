@@ -1,0 +1,36 @@
+# HedgehogOS Minimalist Dark GRUB2 Theme
+title-text: "HedgehogOS 1.0"
+title-color: "#38bdf8"
+desktop-color: "#0b0f17"
+terminal-box: "terminal_box_*.png"
+
++ label {
+    top = 15%
+    left = 0
+    width = 100%
+    align = "center"
+    text = "HEDGEHOG OS 1.0"
+    color = "#38bdf8"
+}
+
++ boot_menu {
+    left = 20%
+    top = 30%
+    width = 60%
+    height = 45%
+    item_color = "#cbd5e1"
+    selected_item_color = "#0b0f17"
+    item_height = 36
+    item_padding = 12
+    item_spacing = 8
+    selected_item_pixmap_style = "select_*.png"
+}
+
++ label {
+    top = 84%
+    left = 0
+    width = 100%
+    align = "center"
+    text = "Gunakan panah Atas/Bawah lalu tekan Enter untuk memilih"
+    color = "#64748b"
+}

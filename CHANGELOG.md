@@ -14,6 +14,10 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ---
 
+## [1.0.5] - 2026-12-07
+### Changed (system)
+- Rebranding HedgehogOS 1.0, tambah /etc/gamemode.ini, irqbalance, dan utilitas hedgehog-*
+
 ## [1.0.4] - 2026-12-07
 ### Changed (system)
 - Menambahkan firewall UFW aktif bawaan (deny incoming, allow outgoing) ala Linux Mint

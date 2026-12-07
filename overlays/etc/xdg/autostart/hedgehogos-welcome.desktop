@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=HedgehogOS Welcome
+Comment=Buka Hedgehog Hub saat login pertama kali
+Exec=bash -c '[ -f "$HOME/.config/hedgehogos-welcome.done" ] || [ "$(id -un)" = "hedgehogos" ] || (touch "$HOME/.config/hedgehogos-welcome.done" && sleep 2 && hedgehog-hub)'
+Icon=hedgehogos-logo
+Terminal=false
+Type=Application
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

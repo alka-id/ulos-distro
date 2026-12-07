@@ -1,0 +1,241 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Hedgehog Hub — Minimalist Control Center for HedgehogOS
+# Provides 1-click access to system updates, Hybrid GPU setup, UFW firewall,
+# power profiles, Gaming Extras, Timeshift snapshots, wallpapers, & diagnostics.
+# ==============================================================================
+set -euo pipefail
+
+if ! command -v zenity >/dev/null 2>&1; then
+    echo "Error: zenity tidak ditemukan. Jalankan: sudo apt install -y zenity"
+    exit 1
+fi
+
+open_in_terminal() {
+    local title="$1"
+    local cmd="$2"
+    if command -v kgx >/dev/null 2>&1; then
+        kgx --title="$title" -- bash -c "$cmd"
+    elif command -v gnome-terminal >/dev/null 2>&1; then
+        gnome-terminal --title="$title" -- bash -c "$cmd"
+    else
+        x-terminal-emulator -e bash -c "$cmd"
+    fi
+}
+
+get_status_summary() {
+    local os_name="HedgehogOS 1.0"
+    local power_mode="N/A"
+    local gpu_mode="Intel / Mesa"
+
+    if [ -f /etc/os-release ]; then
+        os_name=$(grep '^PRETTY_NAME=' /etc/os-release | cut -d'"' -f2 || echo "HedgehogOS 1.0")
+    fi
+    if command -v powerprofilesctl >/dev/null 2>&1; then
+        power_mode=$(powerprofilesctl get 2>/dev/null || echo "balanced")
+    fi
+    if command -v prime-select >/dev/null 2>&1; then
+        gpu_mode="NVIDIA Prime ($(prime-select query 2>/dev/null || echo 'auto'))"
+    fi
+
+    echo "Sistem: ${os_name}  |  Daya: ${power_mode}  |  GPU: ${gpu_mode}"
+}
+
+pick_wallpaper() {
+    local files=()
+    for dir in /usr/share/backgrounds/hedgehogos /usr/share/backgrounds/ulos; do
+        if [ -d "$dir" ]; then
+            while IFS= read -r -d '' file; do
+                files+=("$file")
+            done < <(find "$dir" -maxdepth 1 -type f \( -name "*.svg" -o -name "*.png" -o -name "*.jpg" \) -print0 | sort -z)
+        fi
+    done
+
+    if [ ${#files[@]} -eq 0 ]; then
+        zenity --info --title="Hedgehog Hub" --text="Belum ada wallpaper tambahan."
+        return
+    fi
+
+    local choices=()
+    for f in "${files[@]}"; do
+        choices+=("$(basename "$f")" "$f")
+    done
+
+    local selected
+    selected=$(zenity --list \
+        --title="Pilih Wallpaper Minimalis HedgehogOS" \
+        --text="Pilih wallpaper gelap untuk langsung diterapkan:" \
+        --column="Nama" --column="Path" --hide-column=2 \
+        --width=440 --height=320 \
+        "${choices[@]}" || true)
+
+    if [ -n "$selected" ]; then
+        local uri="file://${selected}"
+        gsettings set org.gnome.desktop.background picture-uri "$uri"
+        gsettings set org.gnome.desktop.background picture-uri-dark "$uri"
+        gsettings set org.gnome.desktop.screensaver picture-uri "$uri"
+        zenity --info --title="Hedgehog Hub" --text="Wallpaper diubah ke: $(basename "$selected")" --timeout=3 || true
+    fi
+}
+
+pick_power_profile() {
+    if ! command -v powerprofilesctl >/dev/null 2>&1; then
+        zenity --warning --title="Hedgehog Hub" --text="powerprofilesctl tidak tersedia di sistem ini."
+        return
+    fi
+
+    local current
+    current=$(powerprofilesctl get 2>/dev/null || echo "balanced")
+
+    local mode
+    mode=$(zenity --list \
+        --title="Profil Daya Laptop (Saat ini: ${current})" \
+        --text="Pilih mode performa CPU/sistem:" \
+        --column="Mode" --column="Keterangan" \
+        --width=480 --height=260 \
+        "performance" "Performa maksimal untuk gaming & compile" \
+        "balanced" "Seimbang untuk pemakaian harian" \
+        "power-saver" "Hemat baterai maksimal" || true)
+
+    if [ -n "$mode" ]; then
+        powerprofilesctl set "$mode"
+        zenity --info --title="Hedgehog Hub" --text="Profil daya diatur ke: ${mode}" --timeout=3 || true
+    fi
+}
+
+pick_gaming_extras() {
+    local selected
+    selected=$(zenity --list \
+        --checklist \
+        --separator="|" \
+        --title="HedgehogOS Gaming Extras — Instalasi Opsional" \
+        --text="Centang aplikasi atau utilitas gaming tambahan yang ingin dipasang:" \
+        --column="Pilih" --column="Paket" --column="Keterangan" \
+        --width=660 --height=360 \
+        FALSE "Heroic" "Launcher Epic Games, GOG, & Amazon Games (Flathub)" \
+        FALSE "Lutris" "Manajer game non-Steam, Wine, & emulator (Flathub)" \
+        FALSE "MangoHud" "Overlay FPS, suhu CPU/GPU, & VRAM (APT + Flathub)" \
+        FALSE "GOverlay" "Pengatur grafis tampilan MangoHud (APT)" \
+        FALSE "Discord" "Komunikasi suara & teks saat bermain (Flathub)" \
+        FALSE "OBS Studio" "Rekam gameplay & live streaming (Flathub)" || true)
+
+    if [ -z "$selected" ]; then
+        return
+    fi
+
+    local apt_pkgs=()
+    local flatpak_apps=()
+    IFS='|' read -ra ITEMS <<< "$selected"
+    for item in "${ITEMS[@]}"; do
+        case "$item" in
+            "Heroic") flatpak_apps+=("com.heroicgameslauncher.hgl") ;;
+            "Lutris") flatpak_apps+=("net.lutris.Lutris") ;;
+            "MangoHud")
+                apt_pkgs+=("mangohud")
+                flatpak_apps+=("org.freedesktop.Platform.VulkanLayer.MangoHud")
+                ;;
+            "GOverlay") apt_pkgs+=("goverlay") ;;
+            "Discord") flatpak_apps+=("com.discordapp.Discord") ;;
+            "OBS Studio") flatpak_apps+=("com.obsproject.Studio") ;;
+        esac
+    done
+
+    local install_cmd="set -e;"
+    if [ ${#apt_pkgs[@]} -gt 0 ]; then
+        install_cmd+=" echo '[1/2] Memasang paket APT: ${apt_pkgs[*]}'; sudo apt-get update && sudo apt-get install -y ${apt_pkgs[*]};"
+    fi
+    if [ ${#flatpak_apps[@]} -gt 0 ]; then
+        install_cmd+=" echo '[2/2] Memasang aplikasi Flathub: ${flatpak_apps[*]}'; flatpak install -y flathub ${flatpak_apps[*]};"
+    fi
+    install_cmd+=" echo ''; echo 'Instalasi Gaming Extras selesai!'; read -rp 'Tekan [Enter] untuk menutup...'"
+
+    open_in_terminal "HedgehogOS Gaming Extras" "$install_cmd"
+}
+
+manage_firewall() {
+    if ! command -v ufw >/dev/null 2>&1; then
+        open_in_terminal "Pasang Firewall UFW" "sudo apt-get update && sudo apt-get install -y ufw && sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw --force enable; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+        return
+    fi
+
+    local fw_choice
+    fw_choice=$(zenity --list \
+        --title="Firewall Keamanan (UFW)" \
+        --text="Pilih pengaturan firewall (ala Linux Mint):" \
+        --column="Aksi" --column="Keterangan" \
+        --width=560 --height=280 \
+        "Aktifkan (Mode Aman)" "Blokir koneksi masuk, izinkan koneksi keluar (Rekomendasi)" \
+        "Nonaktifkan Firewall" "Matikan UFW sementara jika sedang debug jaringan lokal" \
+        "Cek Status & Aturan" "Tampilkan status aktif dan daftar port terbuka" \
+        "Pasang GUFW (GUI)" "Pasang pengelola firewall grafis lengkap (gufw)" || true)
+
+    case "$fw_choice" in
+        "Aktifkan (Mode Aman)")
+            open_in_terminal "Aktifkan UFW" "sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw --force enable && sudo ufw status verbose; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+        "Nonaktifkan Firewall")
+            open_in_terminal "Nonaktifkan UFW" "sudo ufw disable && sudo ufw status; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+        "Cek Status & Aturan")
+            open_in_terminal "Status UFW" "sudo ufw status verbose; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+        "Pasang GUFW (GUI)")
+            open_in_terminal "Pasang GUFW" "sudo apt-get update && sudo apt-get install -y gufw && echo 'GUFW siap dibuka dari menu aplikasi!'; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+    esac
+}
+
+while true; do
+    SUMMARY=$(get_status_summary)
+    ACTION=$(zenity --list \
+        --title="Hedgehog Hub — Pusat Kontrol Minimalis" \
+        --text="<b>${SUMMARY}</b>\n\nPilih aksi yang ingin dijalankan:" \
+        --column="Aksi" --column="Deskripsi" \
+        --width=660 --height=470 \
+        "Update Sistem" "Perbarui paket HedgehogOS, keamanan Ubuntu & Flatpak" \
+        "Gaming Extras (1-Klik)" "Pasang Heroic, Lutris, MangoHud, GOverlay, Discord, OBS" \
+        "Setup & Switch GPU" "Pasang driver NVIDIA / atur Hybrid Optimus" \
+        "Firewall (UFW)" "Atur keamanan jaringan & firewall ala Linux Mint" \
+        "Snapshot Sistem (Timeshift)" "Buka pemulihan sistem & backup Timeshift" \
+        "Profil Daya Laptop" "Pilih mode Performance (Gaming), Balanced, atau Power-Saver" \
+        "Wallpaper Minimalis" "Ganti wallpaper gelap koleksi resmi HedgehogOS" \
+        "Buka Software Store" "Cari & pasang aplikasi Flatpak dari Flathub" \
+        "Info Sistem" "Tampilkan spesifikasi & logo HedgehogOS via Fastfetch" || true)
+
+    case "$ACTION" in
+        "Update Sistem")
+            open_in_terminal "HedgehogOS Updater" "sudo hedgehog-update; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+        "Gaming Extras (1-Klik)")
+            pick_gaming_extras
+            ;;
+        "Setup & Switch GPU")
+            open_in_terminal "Hedgehog GPU Setup" "hedgehog-gpu-setup"
+            ;;
+        "Firewall (UFW)")
+            manage_firewall
+            ;;
+        "Snapshot Sistem (Timeshift)")
+            if command -v timeshift-gtk >/dev/null 2>&1; then
+                pkexec timeshift-gtk >/dev/null 2>&1 &
+            else
+                open_in_terminal "Timeshift" "sudo apt-get update && sudo apt-get install -y timeshift && pkexec timeshift-gtk"
+            fi
+            ;;
+        "Profil Daya Laptop")
+            pick_power_profile
+            ;;
+        "Wallpaper Minimalis")
+            pick_wallpaper
+            ;;
+        "Buka Software Store")
+            gnome-software >/dev/null 2>&1 &
+            ;;
+        "Info Sistem")
+            open_in_terminal "HedgehogOS Info" "fastfetch || uname -a; echo ''; read -rp 'Tekan [Enter] untuk menutup...'"
+            ;;
+        *)
+            exit 0
+            ;;
+    esac
+done

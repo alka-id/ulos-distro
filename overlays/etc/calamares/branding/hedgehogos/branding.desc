@@ -1,0 +1,34 @@
+---
+componentName: hedgehogos
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 860px,560px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "HedgehogOS"
+    shortProductName:    "HedgehogOS"
+    version:             "1.0"
+    shortVersion:        "1.0"
+    versionedName:       "HedgehogOS 1.0 (Minimal Gaming Edition)"
+    shortVersionedName:  "HedgehogOS 1.0"
+    bootloaderEntryName: "HedgehogOS"
+    productUrl:          "https://github.com/alka-id/ulos-distro"
+    supportUrl:          "https://github.com/alka-id/ulos-distro/issues"
+
+images:
+    productLogo:         "/usr/share/pixmaps/hedgehogos-logo.svg"
+    productIcon:         "/usr/share/pixmaps/hedgehogos-logo.svg"
+    productWelcome:      "/usr/share/pixmaps/hedgehogos-logo.svg"
+
+slideshow:               "show.qml"
+slideshowAPI: 2
+
+style:
+   SidebarBackground:    "#0f172a"
+   SidebarText:          "#cbd5e1"
+   SidebarTextCurrent:   "#38bdf8"
+   SidebarBackgroundCurrent: "#1e293b"
