@@ -4,6 +4,7 @@
 # Usage:
 #   ./scripts/repo/bump-version.sh system 1.0.1 "Menambahkan /etc/gamemode.ini"
 #   ./scripts/repo/bump-version.sh artwork 1.0.1 "Menambahkan wallpaper baru"
+#   ./scripts/repo/bump-version.sh hub 1.0.1 "Menambahkan aplikasi ULOS Hub"
 #   ./scripts/repo/bump-version.sh all 1.0.1 "Rilis update kecil v1.0.1"
 # ==============================================================================
 set -euo pipefail
@@ -13,8 +14,8 @@ NEW_VER="${2:-}"
 NOTE="${3:-Pembaruan rutin paket ULOS}"
 
 if [ -z "$TARGET" ] || [ -z "$NEW_VER" ]; then
-    echo "Penggunaan: $0 <system|artwork|all> <versi-baru> [catatan-perubahan]"
-    echo "Contoh    : $0 system 1.0.1 \"Menambah profil gamemode.ini\""
+    echo "Penggunaan: $0 <system|artwork|hub|all> <versi-baru> [catatan-perubahan]"
+    echo "Contoh    : $0 hub 1.0.2 \"Perbaikan tampilan ULOS Hub\""
     exit 1
 fi
 
@@ -38,12 +39,16 @@ case "$TARGET" in
     artwork)
         update_control "ulos-artwork"
         ;;
+    hub)
+        update_control "ulos-hub"
+        ;;
     all)
         update_control "ulos-system"
         update_control "ulos-artwork"
+        update_control "ulos-hub"
         ;;
     *)
-        echo "Target tidak dikenal: $TARGET (pilih: system, artwork, atau all)"
+        echo "Target tidak dikenal: $TARGET (pilih: system, artwork, hub, atau all)"
         exit 1
         ;;
 esac

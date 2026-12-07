@@ -99,7 +99,8 @@ ulos-distro/
 │   └── usr/share/                    # Schema GSettings Dark Mode, shortcut .desktop, & aset SVG
 ├── packaging/
 │   ├── ulos-system/                  # Spesifikasi paket .deb sistem & gaming tweaks
-│   └── ulos-artwork/                 # Spesifikasi paket .deb wallpaper & tema GNOME
+│   ├── ulos-artwork/                 # Spesifikasi paket .deb wallpaper & tema GNOME
+│   └── ulos-hub/                     # Spesifikasi paket .deb aplikasi kontrol grafis ULOS Hub
 ├── scripts/
 │   ├── repo/                         # Generator APT Repo, bump-version.sh, & GPG helper
 │   └── windows/                      # Otomasi WSL2, run-build.ps1, setup-github.ps1, & test-vbox.ps1

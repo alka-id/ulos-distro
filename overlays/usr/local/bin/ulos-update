@@ -54,8 +54,14 @@ apt-get update
 
 # Ensure custom distro meta-packages are tracked by dpkg when adopting the APT repo
 if [ "$ADOPT_REPO_PACKAGES" = true ] || [ -f /etc/apt/sources.list.d/ulos-official.list ]; then
-    if apt-cache show ulos-system >/dev/null 2>&1; then
-        apt-get install -y -o Dpkg::Options::="--force-overwrite" ulos-system ulos-artwork
+    ADOPT_PKGS=()
+    for pkg in ulos-system ulos-artwork ulos-hub; do
+        if apt-cache show "$pkg" >/dev/null 2>&1; then
+            ADOPT_PKGS+=("$pkg")
+        fi
+    done
+    if [ ${#ADOPT_PKGS[@]} -gt 0 ]; then
+        apt-get install -y -o Dpkg::Options::="--force-overwrite" "${ADOPT_PKGS[@]}"
     fi
 fi
 

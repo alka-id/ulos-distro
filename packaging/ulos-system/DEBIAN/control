@@ -4,7 +4,7 @@ Section: admin
 Priority: optional
 Architecture: all
 Maintainer: AlkaWolf <alkadius62@gmail.com>
-Depends: bash, curl, pciutils, zram-tools, zenity
-Description: Core system tweaks, No-Snap policy, ULOS Hub, GPU helper, and OTA updater
+Depends: bash, curl, pciutils, zram-tools
+Description: Core system tweaks, No-Snap policy, GPU helper, and OTA updater for ULOS / HedgehogOS
  Provides kernel gaming sysctl parameters, APT Snap-blocking rules,
- ULOS Hub control center (ulos-hub), Hybrid GPU setup (ulos-gpu-setup), and ulos-update.
+ Hybrid GPU configuration utility (ulos-gpu-setup), and ulos-update tool.

@@ -34,9 +34,7 @@ cp -f "${ROOT_DIR}/overlays/etc/default/zramswap" "${SYS_STAGE}/etc/default/"
 cp -f "${ROOT_DIR}/overlays/etc/ulos/ascii-logo.txt" "${SYS_STAGE}/etc/ulos/"
 cp -f "${ROOT_DIR}/overlays/usr/local/bin/ulos-gpu-setup" "${SYS_STAGE}/usr/local/bin/"
 cp -f "${ROOT_DIR}/overlays/usr/local/bin/ulos-update" "${SYS_STAGE}/usr/local/bin/"
-cp -f "${ROOT_DIR}/overlays/usr/local/bin/ulos-hub" "${SYS_STAGE}/usr/local/bin/"
 cp -f "${ROOT_DIR}/overlays/usr/share/applications/ulos-gpu-setup.desktop" "${SYS_STAGE}/usr/share/applications/"
-cp -f "${ROOT_DIR}/overlays/usr/share/applications/ulos-hub.desktop" "${SYS_STAGE}/usr/share/applications/"
 
 if [ -f "${ROOT_DIR}/overlays/etc/apt/keyrings/ulos-archive-keyring.gpg" ]; then
     mkdir -p "${SYS_STAGE}/etc/apt/keyrings"
@@ -45,7 +43,7 @@ fi
 
 find "$SYS_STAGE" -type d -exec chmod 0755 {} +
 find "$SYS_STAGE" -type f -exec chmod 0644 {} +
-chmod 0755 "${SYS_STAGE}/DEBIAN/postinst" "${SYS_STAGE}/usr/local/bin/ulos-gpu-setup" "${SYS_STAGE}/usr/local/bin/ulos-update" "${SYS_STAGE}/usr/local/bin/ulos-hub"
+chmod 0755 "${SYS_STAGE}/DEBIAN/postinst" "${SYS_STAGE}/usr/local/bin/ulos-gpu-setup" "${SYS_STAGE}/usr/local/bin/ulos-update"
 
 SYS_VER=$(grep '^Version:' "${SYS_STAGE}/DEBIAN/control" | awk '{print $2}')
 dpkg-deb --build --root-owner-group "$SYS_STAGE" "${OUT_REPO}/pool/main/ulos-system_${SYS_VER}_all.deb"
@@ -71,7 +69,24 @@ chmod 0755 "${ART_STAGE}/DEBIAN/postinst"
 ART_VER=$(grep '^Version:' "${ART_STAGE}/DEBIAN/control" | awk '{print $2}')
 dpkg-deb --build --root-owner-group "$ART_STAGE" "${OUT_REPO}/pool/main/ulos-artwork_${ART_VER}_all.deb"
 
-# 3. Generate APT Packages & Release metadata using apt-ftparchive
+# 3. Stage & Build ulos-hub.deb
+HUB_STAGE="${STAGE_DIR}/ulos-hub"
+mkdir -p "${HUB_STAGE}/DEBIAN" \
+         "${HUB_STAGE}/usr/local/bin" \
+         "${HUB_STAGE}/usr/share/applications"
+
+cp -a "${ROOT_DIR}/packaging/ulos-hub/DEBIAN/." "${HUB_STAGE}/DEBIAN/"
+cp -f "${ROOT_DIR}/overlays/usr/local/bin/ulos-hub" "${HUB_STAGE}/usr/local/bin/"
+cp -f "${ROOT_DIR}/overlays/usr/share/applications/ulos-hub.desktop" "${HUB_STAGE}/usr/share/applications/"
+
+find "$HUB_STAGE" -type d -exec chmod 0755 {} +
+find "$HUB_STAGE" -type f -exec chmod 0644 {} +
+chmod 0755 "${HUB_STAGE}/DEBIAN/postinst" "${HUB_STAGE}/usr/local/bin/ulos-hub"
+
+HUB_VER=$(grep '^Version:' "${HUB_STAGE}/DEBIAN/control" | awk '{print $2}')
+dpkg-deb --build --root-owner-group "$HUB_STAGE" "${OUT_REPO}/pool/main/ulos-hub_${HUB_VER}_all.deb"
+
+# 4. Generate APT Packages & Release metadata using apt-ftparchive
 (
     cd "$OUT_REPO"
     apt-ftparchive packages pool/main > dists/noble/main/binary-amd64/Packages
@@ -142,6 +157,7 @@ cat > "${OUT_REPO}/index.html" <<EOF
       <tr><th>Nama Paket</th><th>Versi</th><th>Deskripsi</th></tr>
       <tr><td><code>ulos-system</code></td><td>${SYS_VER}</td><td>Kernel gaming tweaks, No-Snap policy, GPU setup &amp; updater</td></tr>
       <tr><td><code>ulos-artwork</code></td><td>${ART_VER}</td><td>Wallpaper minimalis gelap, logo, &amp; defaults GNOME</td></tr>
+      <tr><td><code>ulos-hub</code></td><td>${HUB_VER}</td><td>Pusat kontrol grafis ULOS Hub (update, GPU, daya, wallpaper)</td></tr>
     </table>
   </div>
 </body>
